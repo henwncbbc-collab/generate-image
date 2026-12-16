@@ -93,22 +93,18 @@
   <script>
     const SUPABASE_URL = "https://" + "aocapokxeveusqdtsau.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xbjfijZxZvDX_wc9VYXnxg_TZRx381o";
+    const WORKER_URL = "https://" + "gen-art.sofyapankova26.workers.dev";
     const PROMPT = "Generate art. A standalone masterpiece of fine art, expressive composition, rich visual depth, no gallery walls, no frames, full-bleed artwork";
 
     document.getElementById("prompt-text").textContent = PROMPT;
     let db = null;
-
-    function getImageUrl(seed) {
-      const encoded = encodeURIComponent(PROMPT);
-      const base = "https://" + "image.pollinations.ai/prompt/";
-      return base + encoded + "?width=1024&height=768&seed=" + seed + "&nologo=true";
-    }
 
     async function loadGallery() {
       if (!db) return;
       const { data, error } = await db
         .from("artworks")
         .select("*")
+        .not("image_data", "is", null)
         .order("created_at", { ascending: false })
         .limit(60);
 
@@ -117,7 +113,7 @@
       const gallery = document.getElementById("gallery");
       gallery.innerHTML = data.map((item) => `
         <div class="grid-item">
-          <img src="${getImageUrl(item.seed)}" loading="lazy" alt="Generation #${item.id}" />
+          <img src="${item.image_data}" loading="lazy" alt="Generation #${item.id}" />
           <div class="grid-meta">#${item.id} · seed:${item.seed}</div>
         </div>
       `).join("");
@@ -126,25 +122,32 @@
     async function generateImage() {
       const btn = document.getElementById("gen-btn");
       btn.disabled = true;
-      btn.textContent = "Генерация изображения (около 5 сек)... / Generating...";
+      btn.textContent = "Генерация изображения (около 4 сек)... / Generating...";
 
       const seed = Math.floor(Math.random() * 99999999);
-      const url = getImageUrl(seed);
 
-      const img = document.getElementById("result-img");
-      img.onload = async () => {
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: PROMPT, seed: seed })
+        });
+        const data = await res.json();
+        if (!data.image) throw new Error("No image");
+
+        const imgDataUrl = "data:image/jpeg;base64," + data.image;
+        document.getElementById("result-img").src = imgDataUrl;
         document.getElementById("my-result").style.display = "block";
         btn.textContent = "Изображение сгенерировано (1 на зрителя) / Generated";
+
         if (db) {
-          await db.from("artworks").insert([{ seed: seed }]);
+          await db.from("artworks").insert([{ seed: seed, image_data: imgDataUrl }]);
           loadGallery();
         }
-      };
-      img.onerror = () => {
+      } catch (e) {
         btn.disabled = false;
         btn.textContent = "Повторить генерацию / Retry";
-      };
-      img.src = url;
+      }
     }
 
     const sdk = document.createElement("script");
