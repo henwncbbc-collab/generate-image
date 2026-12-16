@@ -50,7 +50,7 @@
     }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     #my-result { margin-top: 28px; display: none; }
-    #my-result img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; border: 1px solid #e0e0e0; }
+    #my-result img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #e0e0e0; }
     .caption { font-size: 12px; color: #666; margin-top: 8px; }
     .gallery-section { margin-top: 48px; border-top: 1px solid #e0e0e0; padding-top: 24px; }
     .gallery-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -62,7 +62,7 @@
     @media (min-width: 540px) {
       .grid { grid-template-columns: repeat(3, 1fr); }
     }
-    .grid-item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #f2f2f2; }
+    .grid-item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: #f2f2f2; }
     .grid-meta { font-size: 10px; color: #888; margin-top: 4px; font-family: monospace; }
   </style>
 </head>
@@ -94,7 +94,7 @@
     const SUPABASE_URL = "https://" + "aocapokxeveusqdtsau.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xbjfijZxZvDX_wc9VYXnxg_TZRx381o";
     const WORKER_URL = "https://" + "gen-art.sofyapankova26.workers.dev";
-    const PROMPT = "Generate art. A standalone masterpiece of fine art, expressive composition, rich visual depth, no gallery walls, no frames, full-bleed artwork";
+    const PROMPT = "Generate an illustration for this artistic concept: In an era where AI generates a visual masterpiece in seconds, the value of illustration declines and pure thought ascends to the pedestal of art; the artist refuses to make pictures and hands image creation over to the ordinary viewer. 15x20 cm vertical format.";
 
     document.getElementById("prompt-text").textContent = PROMPT;
     let db = null;
