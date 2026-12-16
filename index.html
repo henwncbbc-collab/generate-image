@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сгенерируйте изображение / Generate the Image</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: #ffffff;
+      color: #111111;
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header { border-bottom: 1px solid #111; padding-bottom: 16px; margin-bottom: 24px; }
+    h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .subtitle { font-size: 13px; color: #666; margin-top: 4px; }
+    .prompt-box {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      padding: 16px;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      color: #222;
+      margin-bottom: 16px;
+      user-select: all;
+    }
+    .prompt-label {
+      font-family: sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #777;
+      margin-bottom: 8px;
+      display: block;
+    }
+    button {
+      width: 100%;
+      background: #111111;
+      color: #ffffff;
+      border: none;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #my-result { margin-top: 28px; display: none; }
+    #my-result img { width: 100%; display: block; border: 1px solid #e0e0e0; }
+    .caption { font-size: 12px; color: #666; margin-top: 8px; }
+    .gallery-section { margin-top: 48px; border-top: 1px solid #e0e0e0; padding-top: 24px; }
+    .gallery-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 540px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .grid-item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: #f2f2f2; }
+    .grid-meta { font-size: 10px; color: #888; margin-top: 4px; font-family: monospace; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Сгенерируйте изображение / Generate the Image</h1>
+    <div class="subtitle">Интерактивная часть инсталляции · Изображение по запросу зрителя</div>
+  </header>
+
+  <div class="prompt-box">
+    <span class="prompt-label">Фиксированный промпт / Fixed Prompt:</span>
+    <span id="prompt-text"></span>
+  </div>
+
+  <button id="gen-btn" onclick="generateImage()">Сгенерировать изображение / Generate the Image</button>
+
+  <div id="my-result">
+    <img id="result-img" src="" alt="Generated artwork" />
+    <div class="caption" id="result-caption">Ваша сгенерированная версия добавлена в общий архив работы.</div>
+  </div>
+
+  <section class="gallery-section">
+    <div class="gallery-title">Общая библиотека зрителей / Public Archive (<span id="count">0</span>)</div>
+    <div class="grid" id="gallery"></div>
+  </section>
+
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xbjfijZxZvDX_wc9VYXnxg_TZRx381o";
+
+    const PROMPT = "A museum gallery wall where the concept of art ascends onto a pedestal while the visual picture dissolves into an endless digital stream, minimalist conceptual fine art, oil painting texture meets algorithmic glitch, dramatic gallery lighting";
+
+    document.getElementById("prompt-text").textContent = PROMPT;
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function getImageUrl(seed) {
+      const encoded = encodeURIComponent(PROMPT);
+      return `https://pollinations.ai{encoded}?width=768&height=1024&seed=${seed}&nologo=true`;
+    }
+
+    async function loadGallery() {
+      const { data, error } = await db
+        .from("artworks")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(60);
+
+      if (error || !data) return;
+      document.getElementById("count").textContent = data.length;
+      const gallery = document.getElementById("gallery");
+      gallery.innerHTML = data.map((item) => `
+        <div class="grid-item">
+          <img src="${getImageUrl(item.seed)}" loading="lazy" alt="Generation #${item.id}" />
+          <div class="grid-meta">#${item.id} · seed:${item.seed}</div>
+        </div>
+      `).join("");
+    }
+
+    async function generateImage() {
+      const btn = document.getElementById("gen-btn");
+      btn.disabled = true;
+      btn.textContent = "Генерация изображения (около 5 сек)... / Generating...";
+
+      const seed = Math.floor(Math.random() * 99999999);
+      const url = getImageUrl(seed);
+
+      const img = document.getElementById("result-img");
+      img.onload = async () => {
+        document.getElementById("my-result").style.display = "block";
+        btn.textContent = "Изображение сгенерировано (1 на зрителя) / Generated";
+        await db.from("artworks").insert([{ seed: seed }]);
+        loadGallery();
+      };
+      img.onerror = () => {
+        btn.disabled = false;
+        btn.textContent = "Повторить генерацию / Retry";
+      };
+      img.src = url;
+    }
+
+    loadGallery();
+  </script>
+</body>
+</html>
