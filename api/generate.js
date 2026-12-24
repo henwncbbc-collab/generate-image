@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const ACCOUNT_ID = "1820345bb7b7159625f6cbf4d47c5bd1";
-  const API_TOKEN = "cfut_B3BossMF8V4Fw3IzO7pibqEKLONf01lcsTlLJ5y7b3be1b30";
+  const API_TOKEN = process.env.CF_TOKEN;
 
   try {
     const body = req.method === "POST" ? (req.body || {}) : {};
