@@ -7,10 +7,10 @@ export default async function handler(req, res) {
 
   const ACCOUNT_ID = "1820345bb7b7159625f6cbf4d47c5bd1";
   const API_TOKEN = (process.env.CF_TOKEN || "").trim();
-  const randomSeed = Math.floor(Math.random() * 2147483647);
+  const edition = Math.floor(1000 + Math.random() * 9000);
 
   try {
-    const prompt = "An illustration for this artistic concept: In an era where AI produces a visual image in seconds, the value of illustration declines and pure thought becomes the core of art; the artist steps back from making pictures and hands image creation over to the ordinary viewer. 15x20 cm vertical format";
+    const prompt = `An illustration for this artistic concept: In an era where AI produces a visual image in seconds, the value of illustration declines and pure thought becomes the core of art; the artist steps back from making pictures and hands image creation over to the ordinary viewer. 15x20 cm vertical format [Edition #${edition}]`;
 
     const host = ["api", "cloudflare", "com"].join(".");
     const model = ["@cf", "black-forest-labs", "flux-1-schnell"].join("/");
@@ -23,8 +23,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        prompt,
-        seed: randomSeed
+        prompt
       })
     });
 
