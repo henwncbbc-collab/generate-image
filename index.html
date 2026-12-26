@@ -75,11 +75,6 @@
     document.getElementById("ptxt").textContent = PROMPT;
     let db = null, curImg = "", arReady = false;
 
-    const fontLink = document.createElement("link");
-    fontLink.rel = "stylesheet";
-    fontLink.href = "https://" + ["fonts", "googleapis", "com"].join(".") + "/css2?family=Inter:wght@400;500&display=swap";
-    document.head.appendChild(fontLink);
-
     function loadScript(src) {
       return new Promise(res => {
         const s = document.createElement("script");
@@ -102,7 +97,7 @@
       b.disabled = true; b.textContent = "Генерация изображения (~4 сек)... / Generating...";
       const seed = Math.floor(Math.random() * 99999999);
       try {
-        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: PROMPT }) });
+        const r = await fetch("/api/generate");
         const d = await r.json();
         if (!r.ok || !d.image) throw new Error(JSON.stringify(d.error || ("HTTP " + r.status)));
         curImg = "data:image/jpeg;base64," + d.image;
