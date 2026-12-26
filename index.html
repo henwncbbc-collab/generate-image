@@ -11,20 +11,18 @@
       background: #fff; color: #0a0a0a; line-height: 1.55;
       padding: 32px 20px 80px; max-width: 680px; margin: 0 auto;
     }
-    header { padding-bottom: 24px; border-bottom: 1px solid #e5e5e5; margin-bottom: 28px; }
+    header { padding-bottom: 20px; border-bottom: 1px solid #e5e5e5; margin-bottom: 24px; }
     h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.025em; }
-    .sub { font-size: 13px; color: #737373; margin-top: 6px; }
     .card-box { background: #fafafa; border: 1px solid #e5e5e5; padding: 18px; margin-bottom: 16px; }
     .lbl { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #737373; display: block; margin-bottom: 8px; }
     .ptxt { font-size: 13px; line-height: 1.6; user-select: all; }
     .ptxt p + p { margin-top: 12px; }
     .btn { width: 100%; background: #0a0a0a; color: #fff; border: 1px solid #0a0a0a; padding: 15px 20px; font: 500 14px "Inter", sans-serif; cursor: pointer; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-out { background: #fff; color: #0a0a0a; margin-top: 10px; }
+    .btn-out { background: #fff; color: #0a0a0a; margin-top: 14px; }
     #err { color: #b91c1c; font-size: 12px; margin-top: 10px; display: none; word-break: break-word; }
     #res { display: none; margin-top: 32px; padding-top: 28px; border-top: 1px solid #e5e5e5; }
     #res-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #e5e5e5; }
-    .cap { font-size: 12px; color: #737373; margin-top: 10px; }
     #ar-layer { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; }
     .ar-hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10000; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
     .ar-badge { background: rgba(10,10,10,0.75); backdrop-filter: blur(8px); color: #fff; font-size: 12px; padding: 9px 14px; pointer-events: auto; }
@@ -35,6 +33,7 @@
   <header>
     <h1>Изображение прилагается / Image Attached</h1>
   </header>
+
   <div class="card-box">
     <span class="lbl">Фиксированный промпт / Fixed Prompt</span>
     <div class="ptxt">
@@ -48,13 +47,12 @@
 
   <div id="res">
     <img id="res-img" src="" alt="Generated artwork" />
-    <div class="cap">Сгенерированное изображение · 15 × 20 см</div>
-    <button class="btn btn-out" id="ar-btn" onclick="startAR()">Навести на пенокартон в AR / View on Panel (AR)</button>
+    <button class="btn btn-out" id="ar-btn" onclick="startAR()">Навести на экспликацию / Point at the Wall Text</button>
   </div>
 
   <div id="ar-layer">
     <div class="ar-hud">
-      <div class="ar-badge" id="ar-status">Наведите камеру на пенокартон 15×20 см</div>
+      <div class="ar-badge" id="ar-status">Наведите камеру на экспликацию</div>
       <button class="ar-close" onclick="stopAR()">Закрыть / Close</button>
     </div>
     <div id="ar-mount" style="width:100%;height:100%;"></div>
@@ -108,7 +106,7 @@
         await loadScript("https://" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js");
         arReady = true;
       }
-      arBtn.textContent = "Навести на пенокартон в AR / View on Panel (AR)";
+      arBtn.textContent = "Навести на экспликацию / Point at the Wall Text";
       document.getElementById("ar-layer").style.display = "block";
 
       var mount = document.getElementById("ar-mount");
@@ -145,8 +143,8 @@
       scene.appendChild(target);
 
       var st = document.getElementById("ar-status");
-      target.addEventListener("targetFound", function() { st.textContent = "Пенокартон распознан · Работа наложена"; });
-      target.addEventListener("targetLost", function() { st.textContent = "Наведите камеру на пенокартон 15×20 см"; });
+      target.addEventListener("targetFound", function() { st.textContent = "Экспликация распознана · Работа наложена"; });
+      target.addEventListener("targetLost", function() { st.textContent = "Наведите камеру на экспликацию"; });
 
       mount.appendChild(scene);
     }
