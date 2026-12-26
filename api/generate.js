@@ -11,7 +11,6 @@ export default async function handler(req, res) {
   try {
     const body = req.method === "POST" ? (req.body || {}) : {};
     const prompt = body.prompt || "Generate art";
-    const seed = body.seed || 12345;
 
     const host = ["api", "cloudflare", "com"].join(".");
     const model = ["@cf", "black-forest-labs", "flux-1-schnell"].join("/");
@@ -24,11 +23,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        prompt: prompt,
-        seed: seed,
-        num_steps: 6,
-        width: 768,
-        height: 1024,
+        prompt: prompt
       }),
     });
 
