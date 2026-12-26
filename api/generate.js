@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const seed = body.seed || 12345;
 
     const host = ["api", "cloudflare", "com"].join(".");
-    const url = `https://${host}/client/v4/accounts/${ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+    const url = `https://${host}/client/v4/accounts/${ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-dev`;
 
     const aiResponse = await fetch(url, {
       method: "POST",
@@ -25,7 +25,8 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         prompt: prompt,
         seed: seed,
-        num_steps: 4,
+        num_steps: 10,
+        guidance: 7.5,
         width: 768,
         height: 1024,
       }),
