@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сгенерируйте изображение / Generate the Image</title>
+  <title>Изображение прилагается / Image Attached</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -20,6 +20,7 @@
     .btn { width: 100%; background: #0a0a0a; color: #fff; border: 1px solid #0a0a0a; padding: 15px 20px; font: 500 14px "Inter", sans-serif; cursor: pointer; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-out { background: #fff; color: #0a0a0a; margin-top: 10px; }
+    #err { color: #b91c1c; font-size: 12px; margin-top: 10px; display: none; word-break: break-word; }
     #res { display: none; margin-top: 32px; padding-top: 28px; border-top: 1px solid #e5e5e5; }
     #res-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #e5e5e5; }
     .cap { font-size: 12px; color: #737373; margin-top: 10px; }
@@ -36,7 +37,7 @@
 </head>
 <body>
   <header>
-    <h1>Сгенерируйте изображение / Generate the Image</h1>
+    <h1>Изображение прилагается / Image Attached</h1>
     <div class="sub">Интерактивная часть инсталляции · Изображение по запросу зрителя</div>
   </header>
 
@@ -46,6 +47,7 @@
   </div>
 
   <button class="btn" id="btn" onclick="gen()">Сгенерировать изображение / Generate the Image</button>
+  <div id="err"></div>
 
   <div id="res">
     <img id="res-img" src="" alt="Generated artwork" />
@@ -95,18 +97,24 @@
 
     async function gen() {
       const b = document.getElementById("btn");
-      b.disabled = true; b.textContent = "Генерация в высоком качестве (~8 сек)... / Generating...";
+      const errEl = document.getElementById("err");
+      errEl.style.display = "none";
+      b.disabled = true; b.textContent = "Генерация изображения (~4 сек)... / Generating...";
       const seed = Math.floor(Math.random() * 99999999);
       try {
-        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: PROMPT, seed }) });
+        const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: PROMPT }) });
         const d = await r.json();
-        if (!r.ok || !d.image) throw new Error();
+        if (!r.ok || !d.image) throw new Error(JSON.stringify(d.error || ("HTTP " + r.status)));
         curImg = "data:image/jpeg;base64," + d.image;
         document.getElementById("res-img").src = curImg;
         document.getElementById("res").style.display = "block";
         b.textContent = "Изображение сгенерировано (1 на зрителя) / Generated";
         if (db) { await db.from("artworks").insert([{ seed, image_data: curImg }]); load(); }
-      } catch (e) { b.disabled = false; b.textContent = "Повторить генерацию / Retry"; }
+      } catch (e) {
+        b.disabled = false; b.textContent = "Повторить генерацию / Retry";
+        errEl.textContent = "Ошибка: " + e.message;
+        errEl.style.display = "block";
+      }
     }
 
     async function startAR() {
