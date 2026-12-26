@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   try {
     const body = req.method === "POST" ? (req.body || {}) : {};
-    const prompt = "An illustration for this artistic concept: In an era where AI produces a visual image in seconds, the value of illustration declines and pure thought becomes the core of art; the artist steps back from making pictures and hands image creation over to the ordinary viewer. 15x20 cm vertical format.";
+    const prompt = "A painting for this artistic concept: In an era where AI produces a visual image in seconds, the value of illustration declines and pure thought becomes the core of art; the artist steps back from making pictures and hands image creation over to the ordinary viewer. 15x20 cm vertical format.";
 
     const host = ["api", "cloudflare", "com"].join(".");
     const model = ["@cf", "black-forest-labs", "flux-1-schnell"].join("/");
