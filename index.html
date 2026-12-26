@@ -8,25 +8,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #fff; color: #0a0a0a; line-height: 1.55;
+      background: #ffffff; color: #000000; line-height: 1.55;
       padding: 32px 20px 80px; max-width: 680px; margin: 0 auto;
     }
-    header { padding-bottom: 20px; border-bottom: 1px solid #e5e5e5; margin-bottom: 24px; }
-    h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.025em; }
-    .card-box { background: #fafafa; border: 1px solid #e5e5e5; padding: 18px; margin-bottom: 16px; }
-    .lbl { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #737373; display: block; margin-bottom: 8px; }
-    .ptxt { font-size: 13px; line-height: 1.6; user-select: all; }
+    header { margin-bottom: 24px; }
+    h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.025em; color: #000000; }
+    .card-box { background: #ffffff; border: 1px solid #000000; padding: 18px; margin-bottom: 16px; }
+    .lbl { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #000000; display: block; margin-bottom: 8px; }
+    .ptxt { font-size: 13px; line-height: 1.6; user-select: all; color: #000000; }
     .ptxt p + p { margin-top: 12px; }
-    .btn { width: 100%; background: #0a0a0a; color: #fff; border: 1px solid #0a0a0a; padding: 15px 20px; font: 500 14px "Inter", sans-serif; cursor: pointer; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-out { background: #fff; color: #0a0a0a; margin-top: 14px; }
-    #err { color: #b91c1c; font-size: 12px; margin-top: 10px; display: none; word-break: break-word; }
-    #res { display: none; margin-top: 32px; padding-top: 28px; border-top: 1px solid #e5e5e5; }
-    #res-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #e5e5e5; }
-    #ar-layer { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; }
-    .ar-hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10000; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-    .ar-badge { background: rgba(10,10,10,0.75); backdrop-filter: blur(8px); color: #fff; font-size: 12px; padding: 9px 14px; pointer-events: auto; }
-    .ar-close { background: #fff; color: #0a0a0a; border: none; padding: 9px 16px; font: 500 13px "Inter", sans-serif; cursor: pointer; pointer-events: auto; }
+    .btn { width: 100%; background: #000000; color: #ffffff; border: 1px solid #000000; padding: 15px 20px; font: 500 14px "Inter", sans-serif; cursor: pointer; }
+    .btn:disabled { background: #ffffff; color: #000000; border: 1px solid #000000; cursor: not-allowed; }
+    .btn-out { background: #ffffff; color: #000000; border: 1px solid #000000; margin-top: 14px; }
+    #err { color: #000000; border: 1px solid #000000; padding: 12px; font-size: 12px; margin-top: 10px; display: none; word-break: break-word; }
+    #res { display: none; margin-top: 24px; }
+    #res-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #000000; }
+    #ar-layer { display: none; position: fixed; inset: 0; z-index: 9999; background: #000000; }
+    .ar-hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10000; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
+    .ar-badge { background: #000000; border: 1px solid #ffffff; color: #ffffff; font-size: 12px; padding: 9px 14px; pointer-events: auto; }
+    .ar-close { background: #ffffff; color: #000000; border: 1px solid #000000; padding: 9px 16px; font: 500 13px "Inter", sans-serif; cursor: pointer; pointer-events: auto; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -52,7 +52,7 @@
 
   <div id="ar-layer">
     <div class="ar-hud">
-      <div class="ar-badge" id="ar-status">Наведите камеру на экспликацию</div>
+      <div class="ar-badge" id="ar-status">Наведите камеру на экспликацию / Point camera at the wall text</div>
       <button class="ar-close" onclick="stopAR()">Закрыть / Close</button>
     </div>
     <div id="ar-mount" style="width:100%;height:100%;"></div>
@@ -81,7 +81,7 @@
       var errEl = document.getElementById("err");
       errEl.style.display = "none";
       b.disabled = true;
-      b.textContent = "Генерация изображения (~4 сек)... / Generating...";
+      b.textContent = "Генерация изображения (~4 сек)... / Generating (~4 sec)...";
       try {
         var r = await fetch("/api/generate");
         var d = await r.json();
@@ -89,18 +89,18 @@
         curImg = "data:image/jpeg;base64," + d.image;
         document.getElementById("res-img").src = curImg;
         document.getElementById("res").style.display = "block";
-        b.textContent = "Сгенерированная работа (1 на зрителя) / Generated Work";
+        b.textContent = "Сгенерированная работа (1 на зрителя) / Generated Work (1 per viewer)";
       } catch (e) {
         b.disabled = false;
         b.textContent = "Повторить генерацию / Retry";
-        errEl.textContent = "Ошибка: " + e.message;
+        errEl.textContent = "Ошибка / Error: " + e.message;
         errEl.style.display = "block";
       }
     }
 
     async function startAR() {
       var arBtn = document.getElementById("ar-btn");
-      arBtn.textContent = "Загрузка AR-камеры... / Loading AR...";
+      arBtn.textContent = "Загрузка AR-камеры... / Loading AR camera...";
       if (!arReady) {
         await loadScript("https://" + ["aframe", "io"].join(".") + "/releases/1.5.0/aframe.min.js");
         await loadScript("https://" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js");
@@ -143,8 +143,8 @@
       scene.appendChild(target);
 
       var st = document.getElementById("ar-status");
-      target.addEventListener("targetFound", function() { st.textContent = "Экспликация распознана · Работа наложена"; });
-      target.addEventListener("targetLost", function() { st.textContent = "Наведите камеру на экспликацию"; });
+      target.addEventListener("targetFound", function() { st.textContent = "Экспликация распознана · Работа наложена / Wall text recognized · Work overlaid"; });
+      target.addEventListener("targetLost", function() { st.textContent = "Наведите камеру на экспликацию / Point camera at the wall text"; });
 
       mount.appendChild(scene);
     }
