@@ -52,7 +52,7 @@
     </div>
   </div>
 
-  <button class="btn" id="btn" onclick="gen()">Сгенерировать изображение</button>
+  <button class="btn" id="btn" onclick="gen()">Сгенерировать</button>
   <div id="err"></div>
 
   <div id="res">
@@ -62,7 +62,7 @@
 
   <div id="ar-layer">
     <div class="ar-hud">
-      <div class="ar-badge" id="ar-status">Наведите камеру на экспликацию</div>
+      <div class="ar-badge" id="ar-status">Наведите на экспликацию</div>
       <button class="ar-close" id="ar-close" onclick="stopAR()">Закрыть</button>
     </div>
     <div id="ar-mount" style="width:100%;height:100%;"></div>
@@ -78,29 +78,29 @@
       ru: {
         title: "Изображение прилагается",
         lbl: "Фиксированный промпт",
-        gen: "Сгенерировать изображение",
+        gen: "Сгенерировать",
         genAgain: "Сгенерировать ещё",
-        generating: "Генерация изображения (~4 сек)...",
+        generating: "Генерация (~4 сек)...",
         retry: "Повторить генерацию",
         errPrefix: "Ошибка: ",
         arBtn: "Навести на экспликацию",
-        arLoading: "Загрузка камеры...",
-        arScan: "Наведите камеру на экспликацию",
-        arFound: "Экспликация распознана · Изображение приложено",
+        arLoading: "Открытие камеры...",
+        arScan: "Наведите на экспликацию",
+        arFound: "Экспликация распознана",
         arClose: "Закрыть"
       },
       en: {
         title: "Image Attached",
         lbl: "Fixed Prompt",
-        gen: "Generate Image",
-        genAgain: "Generate Another",
+        gen: "Generate",
+        genAgain: "Generate Again",
         generating: "Generating (~4 sec)...",
-        retry: "Retry",
+        retry: "Try Again",
         errPrefix: "Error: ",
-        arBtn: "View on Wall Text",
-        arLoading: "Loading camera...",
-        arScan: "Point camera at wall text",
-        arFound: "Wall text detected · Image attached",
+        arBtn: "Scan Wall Text",
+        arLoading: "Opening camera...",
+        arScan: "Point at wall text",
+        arFound: "Wall text detected",
         arClose: "Close"
       }
     };
@@ -133,6 +133,12 @@
       });
     }
 
+    var arPreload = (async function() {
+      await loadScript("https://" + ["aframe", "io"].join(".") + "/releases/1.5.0/aframe.min.js");
+      await loadScript("https://" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js");
+      arReady = true;
+    })();
+
     async function gen() {
       var b = document.getElementById("btn");
       var errEl = document.getElementById("err");
@@ -159,11 +165,9 @@
 
     async function startAR() {
       var arBtn = document.getElementById("ar-btn");
-      arBtn.textContent = T[lang].arLoading;
       if (!arReady) {
-        await loadScript("https://" + ["aframe", "io"].join(".") + "/releases/1.5.0/aframe.min.js");
-        await loadScript("https://" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js");
-        arReady = true;
+        arBtn.textContent = T[lang].arLoading;
+        await arPreload;
       }
       arBtn.textContent = T[lang].arBtn;
       isTargetFound = false;
