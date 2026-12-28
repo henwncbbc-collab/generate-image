@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const S_URL = ["https://aocapokxeveusqdtsau", "supabase", "co"].join(".");
+  const S_URL = ["https://aocapokxeveusqdtsaup", "supabase", "co"].join(".");
   const S_KEY = "sb_publishable_xbjfijZxZvDX_wc9VYXnxg_TZRx381o";
   const endpoint = `${S_URL}/rest/v1/artworks`;
 
