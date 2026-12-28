@@ -29,11 +29,6 @@
     #err { color: #000000; border: 1px solid #000000; padding: 12px; font-size: 12px; margin-top: 10px; display: none; word-break: break-word; }
     #res { display: none; margin-top: 24px; }
     #res-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #000000; }
-    .arch { margin-top: 48px; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
-    @media (min-width: 540px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-    .item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #000000; background: #ffffff; }
-    .meta { font-size: 11px; color: #000000; margin-top: 6px; }
     #ar-layer { display: none; position: fixed; inset: 0; z-index: 9999; background: #000000; }
     .ar-hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10000; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
     .ar-badge { background: #000000; border: 1px solid #ffffff; color: #ffffff; font-size: 12px; padding: 9px 14px; pointer-events: auto; }
@@ -65,11 +60,6 @@
     <button class="btn btn-out" id="ar-btn" onclick="startAR()">Навести на экспликацию</button>
   </div>
 
-  <section class="arch">
-    <span class="lbl"><span id="arch-lbl">Общая библиотека</span> (<span id="cnt">0</span>)</span>
-    <div class="grid" id="gal"></div>
-  </section>
-
   <div id="ar-layer">
     <div class="ar-hud">
       <div class="ar-badge" id="ar-status">Наведите камеру на экспликацию</div>
@@ -97,8 +87,7 @@
         arLoading: "Загрузка камеры...",
         arScan: "Наведите камеру на экспликацию",
         arFound: "Экспликация распознана · Изображение приложено",
-        arClose: "Закрыть",
-        arch: "Общая библиотека"
+        arClose: "Закрыть"
       },
       en: {
         title: "Image Attached",
@@ -112,8 +101,7 @@
         arLoading: "Loading camera...",
         arScan: "Point camera at wall text",
         arFound: "Wall text detected · Image attached",
-        arClose: "Close",
-        arch: "Public Archive"
+        arClose: "Close"
       }
     };
 
@@ -128,7 +116,6 @@
       if (!b.disabled) b.textContent = hasGenerated ? d.genAgain : d.gen;
       document.getElementById("ar-btn").textContent = d.arBtn;
       document.getElementById("ar-close").textContent = d.arClose;
-      document.getElementById("arch-lbl").textContent = d.arch;
       document.getElementById("ar-status").textContent = isTargetFound ? d.arFound : d.arScan;
     }
 
@@ -144,18 +131,6 @@
         s.onload = res;
         document.head.appendChild(s);
       });
-    }
-
-    async function load() {
-      try {
-        var r = await fetch("/api/gallery");
-        var data = await r.json();
-        if (!Array.isArray(data)) return;
-        document.getElementById("cnt").textContent = data.length;
-        document.getElementById("gal").innerHTML = data.map(function(i) {
-          return '<div class="item"><img src="' + i.image_data + '" loading="lazy"/><div class="meta">#' + i.id + '</div></div>';
-        }).join("");
-      } catch (e) {}
     }
 
     async function gen() {
@@ -174,12 +149,6 @@
         hasGenerated = true;
         b.disabled = false;
         b.textContent = T[lang].genAgain;
-        await fetch("/api/gallery", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ seed: Math.floor(Math.random() * 99999999), image_data: curImg })
-        });
-        load();
       } catch (e) {
         b.disabled = false;
         b.textContent = T[lang].retry;
@@ -253,8 +222,6 @@
       document.getElementById("ar-mount").innerHTML = "";
       document.getElementById("ar-layer").style.display = "none";
     }
-
-    load();
   </script>
 </body>
 </html>
