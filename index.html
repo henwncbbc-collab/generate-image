@@ -33,6 +33,11 @@
     .ar-hud { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10000; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
     .ar-badge { background: #000000; border: 1px solid #ffffff; color: #ffffff; font-size: 12px; padding: 9px 14px; pointer-events: auto; }
     .ar-close { background: #ffffff; color: #000000; border: 1px solid #000000; padding: 9px 16px; font: 500 13px "Inter", sans-serif; cursor: pointer; pointer-events: auto; flex-shrink: 0; }
+        .arch { margin-top: 48px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    @media (min-width: 540px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    .item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border: 1px solid #000000; background: #ffffff; }
+    .meta { font-size: 11px; color: #000000; margin-top: 6px; }
   </style>
 </head>
 <body>
